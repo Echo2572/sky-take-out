@@ -35,19 +35,37 @@ public class OrderController {
         return Result.success(orderSubmitVO);
     }
 
-    /**
-     * 订单支付
-     *
-     * @param ordersPaymentDTO
-     * @return
-     */
+//    /**
+//     * 订单支付
+//     *
+//     * @param ordersPaymentDTO
+//     * @return
+//     */
+//    @PutMapping("/payment")
+//    @ApiOperation("订单支付")
+//    public Result<OrderPaymentVO> payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) throws Exception {
+//        log.info("订单支付：{}", ordersPaymentDTO);
+//        OrderPaymentVO orderPaymentVO = orderService.payment(ordersPaymentDTO);
+//        log.info("生成预支付交易单：{}", orderPaymentVO);
+//        return Result.success();
+//    }
+
     @PutMapping("/payment")
     @ApiOperation("订单支付")
     public Result<OrderPaymentVO> payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) throws Exception {
-        log.info("订单支付：{}", ordersPaymentDTO);
-//        OrderPaymentVO orderPaymentVO = orderService.payment(ordersPaymentDTO);
-//        log.info("生成预支付交易单：{}", orderPaymentVO);
-        return Result.success();
+        log.info("订单支付（本地模拟）：{}", ordersPaymentDTO);
+
+        // 1. 跳过微信统一下单，直接把订单置为已支付、待接单
+        orderService.paySuccess(ordersPaymentDTO.getOrderNumber());
+
+        // 2. 返回占位参数，避免前端读取 data 字段时报错
+        OrderPaymentVO vo = new OrderPaymentVO();
+        vo.setNonceStr("mock-nonce");
+        vo.setPaySign("mock-sign");
+        vo.setSignType("RSA");
+        vo.setTimeStamp(String.valueOf(System.currentTimeMillis() / 1000));
+        vo.setPackageStr("prepay_id=mock");
+        return Result.success(vo);
     }
 
     /**
